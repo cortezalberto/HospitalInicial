@@ -156,3 +156,50 @@ Key classes include JavaDoc comments linking code to user stories:
   - Traceability matrix linking stories to classes
   - Epic organization and glossary
   - Technical tasks and priority levels
+- **rubrica_hospital_java.json**: Detailed evaluation rubric with:
+  - 8 evaluation criteria with weighted scoring
+  - Sub-criteria with specific weights
+  - Penalties and mandatory fail conditions
+  - Traceability to user stories
+  - Evaluation checklist
+
+### Project Files
+- **integrado.java**: Monolithic version with all classes consolidated in a single file
+- **citas_hospital.csv**: Generated CSV file with appointment persistence data
+- **Parcial.iml**: IntelliJ IDEA module configuration
+
+## Evaluation and Testing
+
+### Verifying Compliance
+To verify the project meets all requirements:
+
+1. **Compile without errors**:
+   ```bash
+   javac -d out src/*.java src/entidades/*.java src/servicio/*.java
+   ```
+
+2. **Run Main successfully**:
+   ```bash
+   java -cp out Main
+   ```
+   - Should complete without unhandled exceptions
+   - Should demonstrate all 8 use cases (initialization, registration, appointments, queries, persistence, validation, statistics)
+
+3. **Verify generated artifacts**:
+   - Check that `citas_hospital.csv` is created
+   - Verify CSV format matches specification
+
+4. **Check evaluation criteria** (see rubrica_hospital_java.json):
+   - All 12 entity classes implemented
+   - 3 enums with getDescripcion() method
+   - CitaService interface + CitaManager implementation
+   - All validation rules functioning
+   - Bidirectional relationships working correctly
+   - CSV persistence (save + load) operational
+
+### Common Issues to Avoid
+- **Persona not abstract**: Must be declared as abstract class
+- **Missing ConcurrentHashMap**: Required for thread-safe indexing
+- **No Collections.unmodifiableList()**: Query methods must return immutable views
+- **Incorrect availability algorithm**: Must use 2-hour window with Duration or proper date comparison
+- **Missing specialty validation**: medico.especialidad must equal sala.departamento.especialidad

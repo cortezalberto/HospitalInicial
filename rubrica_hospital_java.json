@@ -1,0 +1,279 @@
+{
+  "rubric_id": "parcial-sistema-gestion-hospitalaria-java-poo",
+  "title": "Sistema de Gestión Hospitalaria — Programación Orientada a Objetos con Java",
+  "version": "1.0",
+  "language": "java",
+  "submission": {
+    "single_file": false,
+    "project_structure": "multi-package",
+    "java_version": "8+",
+    "packages": ["entidades", "servicio"],
+    "entry_point": "Main.java",
+    "notes": [
+      "El proyecto debe organizarse en paquetes: entidades/ (modelo de dominio) y servicio/ (lógica de negocio)",
+      "Debe implementar 12 clases de entidades + 3 enums + 1 interface + 1 implementación + 1 excepción personalizada",
+      "El archivo Main.java debe demostrar todas las funcionalidades del sistema sin errores",
+      "Debe incluir persistencia en CSV y manejo robusto de excepciones",
+      "Se requiere aplicación de patrones de diseño: Service, Strategy (enums), Template Method (herencia)"
+    ]
+  },
+  "grading": {
+    "policy": "weighted_average",
+    "rounding": "half_up",
+    "total_points": 100
+  },
+  "criteria": [
+    {
+      "id": "C1",
+      "name": "Implementación de Entidades del Dominio",
+      "weight": 0.25,
+      "description": "Evalúa la correcta implementación de todas las clases del modelo de dominio con sus atributos, validaciones y relaciones:\n\n• Clase abstracta Persona con atributos protegidos (nombre, apellido, DNI, fechaNacimiento, tipoSangre) y métodos comunes (getNombreCompleto(), getEdad()). Validación de DNI con regex \\d{7,8}. (peso 0.03)\n\n• Clase Paciente hereda de Persona, agrega telefono, direccion, historiaClinica (creada automáticamente), hospital, lista de citas. Constructor crea historia clínica. (peso 0.03)\n\n• Clase Medico hereda de Persona, agrega matricula (clase separada con validación MP-\\d{4,6}), especialidad, departamento, lista de citas. (peso 0.03)\n\n• Clase Hospital con nombre, direccion, telefono (final), listas de departamentos y pacientes. Métodos agregarDepartamento() y agregarPaciente() establecen relaciones bidireccionales. (peso 0.03)\n\n• Clase Departamento con nombre, especialidad (final), hospital, listas de medicos y salas. Método agregarMedico() valida especialidad compatible. Método crearSala() crea y asigna sala. (peso 0.03)\n\n• Clase Sala con numero, tipo, departamento (final), lista de citas. (peso 0.02)\n\n• Clase HistoriaClinica con numeroHistoria generado automáticamente (formato HC-{DNI}-{AÑO}), paciente, fechaCreacion, listas de diagnosticos, tratamientos, alergias. Métodos agregarDiagnostico(), agregarTratamiento(), agregarAlergia(). (peso 0.02)\n\n• Clase Cita con paciente, medico, sala, fechaHora, costo (final), estado (mutable), observaciones (mutable). Métodos toCsvString() y fromCsvString() para persistencia. (peso 0.03)\n\n• Clase Matricula con validación de formato MP- seguido de 4-6 dígitos. (peso 0.015)\n\n• Enum TipoSangre con 8 tipos (A+, A-, B+, B-, AB+, AB-, O+, O-) y método getDescripcion(). (peso 0.015)"
+    },
+    {
+      "id": "C2",
+      "name": "Implementación de Lógica de Negocio (Service Pattern)",
+      "weight": 0.20,
+      "description": "Evalúa la implementación del patrón Service con CitaService (interface) y CitaManager (implementación):\n\n• Interface CitaService define contratos: programarCita(), getCitasPorPaciente(), getCitasPorMedico(), getCitasPorSala(), guardarCitas(), cargarCitas(). (peso 0.03)\n\n• CitaManager implementa CitaService con estructuras de datos: List<Cita>, Map<Paciente, List<Cita>>, Map<Medico, List<Cita>>, Map<Sala, List<Cita>>. Uso de ConcurrentHashMap para thread-safety. (peso 0.04)\n\n• Método programarCita() implementa validaciones completas: fecha futura, costo positivo, disponibilidad médico (2 horas mínimo), disponibilidad sala (2 horas mínimo), especialidad compatible. (peso 0.05)\n\n• Métodos de consulta getCitasPorXXX() retornan Collections.unmodifiableList() o Collections.emptyList(). Consultas en O(1) gracias a indexación. (peso 0.03)\n\n• Métodos actualizarIndice() mantienen sincronizados los mapas de indexación. (peso 0.02)\n\n• Excepción personalizada CitaException para errores de reglas de negocio con mensajes descriptivos. (peso 0.03)"
+    },
+    {
+      "id": "C3",
+      "name": "Validaciones y Reglas de Negocio",
+      "weight": 0.20,
+      "description": "Evalúa la implementación correcta y completa de todas las validaciones y reglas de negocio del sistema:\n\n• Validación de fecha futura: No permitir citas en el pasado (fechaHora.isBefore(LocalDateTime.now())). (peso 0.025)\n\n• Validación de costo positivo: Costo debe ser mayor que cero (costo.compareTo(BigDecimal.ZERO) > 0). (peso 0.025)\n\n• Validación de disponibilidad médico: Separación mínima de 2 horas entre citas del mismo médico. Algoritmo correcto con Duration o comparación de fechas. (peso 0.04)\n\n• Validación de disponibilidad sala: Separación mínima de 2 horas entre citas en la misma sala. (peso 0.04)\n\n• Validación de especialidad compatible: medico.especialidad == sala.departamento.especialidad. Rechazar asignaciones incompatibles. (peso 0.04)\n\n• Validación de DNI: Regex \\d{7,8} aplicado en constructor de Persona. (peso 0.015)\n\n• Validación de Matrícula: Regex MP-\\d{4,6} aplicado en constructor de Matricula. (peso 0.015)\n\n• Validaciones de strings no nulos/vacíos: Método validarString() con Objects.requireNonNull() y trim().isEmpty() aplicado consistentemente. (peso 0.02)\n\n• Uso correcto de Objects.requireNonNull() en constructores para fail-fast. (peso 0.01)"
+    },
+    {
+      "id": "C4",
+      "name": "Patrones de Diseño y Arquitectura",
+      "weight": 0.15,
+      "description": "Evalúa la correcta aplicación de patrones de diseño y principios de arquitectura:\n\n• Patrón Service: Separación clara entre interface (CitaService) e implementación (CitaManager). Encapsulación de lógica de negocio compleja. (peso 0.04)\n\n• Patrón Strategy mediante Enums: TipoSangre, EspecialidadMedica, EstadoCita implementados como enums con método getDescripcion(). Evitan strings mágicos. (peso 0.03)\n\n• Patrón Template Method: Persona como clase abstracta con comportamiento común. Medico y Paciente extienden sin duplicar código. (peso 0.03)\n\n• Patrón Manager: CitaManager centraliza coordinación de citas con indexación múltiple y mantenimiento de integridad. (peso 0.02)\n\n• Separación de responsabilidades: Paquete entidades/ (modelo) vs paquete servicio/ (lógica de negocio). (peso 0.02)\n\n• Inmutabilidad: Uso apropiado de atributos final para datos core (paciente, medico, sala en Cita). (peso 0.01)"
+    },
+    {
+      "id": "C5",
+      "name": "Relaciones y Asociaciones entre Entidades",
+      "weight": 0.10,
+      "description": "Evalúa la correcta implementación de relaciones bidireccionales y gestión de referencias:\n\n• Relación Hospital ↔ Departamento: agregarDepartamento() establece relación bidireccional con setHospital(). (peso 0.02)\n\n• Relación Hospital ↔ Paciente: agregarPaciente() establece relación bidireccional con setHospital(). (peso 0.015)\n\n• Relación Departamento ↔ Medico: agregarMedico() valida especialidad y establece setDepartamento(). (peso 0.02)\n\n• Relación Departamento ↔ Sala: crearSala() asigna departamento a sala. (peso 0.015)\n\n• Relación Paciente ↔ HistoriaClinica: Creación automática 1:1 en constructor de Paciente. (peso 0.015)\n\n• Relación Cita ↔ (Paciente, Medico, Sala): programarCita() actualiza listas de citas en las tres entidades con addCita(). (peso 0.02)\n\n• Prevención de duplicados: Validación !contains() antes de agregar en colecciones. (peso 0.01)"
+    },
+    {
+      "id": "C6",
+      "name": "Persistencia de Datos (CSV)",
+      "weight": 0.10,
+      "description": "Evalúa la implementación correcta de serialización y deserialización de citas en formato CSV:\n\n• Método toCsvString() en Cita: Formato correcto DNI_Paciente,DNI_Medico,Numero_Sala,FechaHora,Costo,Estado,Observaciones. Escape de comas en observaciones (reemplazar por ;). (peso 0.03)\n\n• Método estático fromCsvString() en Cita: Parsing correcto de línea CSV, split por comas, parseo de fechas (LocalDateTime), BigDecimal, enums. Resolución de referencias con mapas. (peso 0.03)\n\n• Método guardarCitas() en CitaManager: Escritura correcta a archivo con PrintWriter/FileWriter. Iteración sobre todas las citas. (peso 0.02)\n\n• Método cargarCitas() en CitaManager: Lectura con BufferedReader, limpieza de estructuras previas, reconstrucción de índices. Manejo de excepciones IOException. (peso 0.02)\n\n• Manejo de errores: CitaException para referencias no encontradas o formato inválido con mensajes descriptivos. (peso 0.02)"
+    },
+    {
+      "id": "C7",
+      "name": "Programa Main - Demostración Completa",
+      "weight": 0.15,
+      "description": "Evalúa que el Main.java demuestre todas las funcionalidades del sistema sin errores:\n\n• Inicialización: Crear Hospital con 3 departamentos (Cardiología, Pediatría, Traumatología). Crear salas por departamento. (peso 0.02)\n\n• Registro de médicos: Crear 3 médicos especialistas, asignarlos a departamentos compatibles. (peso 0.02)\n\n• Registro de pacientes: Crear 3 pacientes, registrarlos en hospital, configurar historias clínicas con diagnósticos, tratamientos, alergias. (peso 0.02)\n\n• Programación de citas: Programar al menos 3 citas médicas en fechas futuras con diferentes especialidades. Asignar estados y observaciones. (peso 0.03)\n\n• Consultas del sistema: Mostrar información completa del hospital, departamentos, personal, pacientes con historias clínicas, citas programadas. (peso 0.02)\n\n• Persistencia: Guardar citas en archivo CSV, cargar desde archivo, verificar integridad. (peso 0.02)\n\n• Validaciones: Ejecutar pruebas que demuestren rechazo de citas en el pasado, costos negativos, especialidades incompatibles. Mostrar mensajes de error apropiados. (peso 0.02)\n\n• Estadísticas: Mostrar contadores generales, distribución por tipo de sangre, distribución por especialidad. (peso 0.01)\n\n• Ejecución sin errores: El programa debe ejecutarse completamente sin excepciones no manejadas. (peso 0.01)"
+    },
+    {
+      "id": "C8",
+      "name": "Calidad de Código y Buenas Prácticas",
+      "weight": 0.05,
+      "description": "Evalúa la calidad general del código y adherencia a buenas prácticas de Java:\n\n• Nomenclatura: Variables y métodos descriptivos en camelCase, clases en PascalCase, constantes en UPPER_SNAKE_CASE. (peso 0.01)\n\n• Organización: Código bien estructurado con métodos de tamaño apropiado (< 30 líneas idealmente). Separación clara de responsabilidades. (peso 0.01)\n\n• Encapsulación: Atributos privados/protected apropiadamente, getters/setters solo cuando necesarios. Retornar Collections.unmodifiableList() para proteger listas internas. (peso 0.01)\n\n• Manejo de excepciones: Try-catch apropiados, mensajes de error informativos, no suprimir excepciones silenciosamente. (peso 0.01)\n\n• Comentarios: Comentarios útiles en lógica compleja. Documentación de reglas de negocio con [HU-XX] RN-XX.X cuando corresponda. (peso 0.01)"
+    }
+  ],
+  "global_descriptors": {
+    "Excelente": "90–100: Implementación completa y correcta de todas las entidades, validaciones, patrones de diseño y funcionalidades. Main ejecuta sin errores demostrando todos los casos de uso. Código limpio, bien estructurado y documentado. Manejo robusto de excepciones. Persistencia CSV funcional. Relaciones bidireccionales correctas. Indexación eficiente implementada.",
+    "Muy Bueno": "80–89: Implementación mayormente correcta con pequeños desajustes no críticos. Todas las entidades principales implementadas. Validaciones completas con posibles omisiones menores. Main ejecuta correctamente. Patrones de diseño aplicados adecuadamente. Código legible con buenas prácticas.",
+    "Bueno": "70–79: Implementación funcional de las entidades principales y lógica básica. Algunas validaciones faltantes o incompletas. Main ejecuta con funcionalidad básica. Patrones de diseño parcialmente implementados. Código aceptable con algunos problemas de organización.",
+    "Aprobado": "60–69: Implementación básica que cumple requisitos mínimos. Entidades core implementadas con validaciones básicas. Main ejecuta con funcionalidad limitada. Patrones de diseño reconocibles pero implementación básica. Código funcional pero con problemas de calidad.",
+    "Insuficiente": "<60: Implementación incompleta que no cumple requisitos mínimos. Entidades faltantes o incorrectas. Validaciones ausentes o erróneas. Main no ejecuta correctamente o con errores. Patrones de diseño no implementados. Código desorganizado o con errores graves."
+  },
+  "penalties": [
+    {
+      "description": "−20% si el Main.java no ejecuta completamente sin errores no manejados",
+      "penalty_percent": 20
+    },
+    {
+      "description": "−15% si faltan 3 o más clases de entidades requeridas",
+      "penalty_percent": 15
+    },
+    {
+      "description": "−10% si no implementa persistencia CSV (guardar Y cargar)",
+      "penalty_percent": 10
+    },
+    {
+      "description": "−10% si no valida disponibilidad de médico/sala (ventana de 2 horas)",
+      "penalty_percent": 10
+    },
+    {
+      "description": "−10% si no valida compatibilidad de especialidades (médico vs departamento)",
+      "penalty_percent": 10
+    },
+    {
+      "description": "−5% si no usa ConcurrentHashMap para indexación en CitaManager",
+      "penalty_percent": 5
+    },
+    {
+      "description": "−5% si no retorna Collections.unmodifiableList() en métodos de consulta",
+      "penalty_percent": 5
+    },
+    {
+      "description": "−5% por ausencia total de manejo de excepciones",
+      "penalty_percent": 5
+    }
+  ],
+  "mandatory_fail_conditions": [
+    {
+      "pattern": "class\\s+Persona\\s+(?!.*abstract)",
+      "max_final_score": 40,
+      "reason": "Persona debe ser clase abstracta: la nota final NO puede superar 40%."
+    },
+    {
+      "pattern": "interface\\s+CitaService",
+      "inverse": true,
+      "max_final_score": 50,
+      "reason": "No se implementó interface CitaService (patrón Service obligatorio): la nota final NO puede superar 50%."
+    },
+    {
+      "pattern": "class\\s+CitaManager\\s+implements\\s+CitaService",
+      "inverse": true,
+      "max_final_score": 50,
+      "reason": "CitaManager no implementa CitaService (patrón Service obligatorio): la nota final NO puede superar 50%."
+    }
+  ],
+  "scoring_notes": [
+    "Asignar puntajes parciales por sub-criterio respetando los pesos detallados en cada criterio.",
+    "Calcular la nota final ponderada (0..100) sumando: C1*0.25 + C2*0.20 + C3*0.20 + C4*0.15 + C5*0.10 + C6*0.10 + C7*0.15 + C8*0.05.",
+    "Aplicar penalizaciones porcentuales en forma multiplicativa cuando correspondan (ej: nota * 0.80 para penalización de 20%).",
+    "Verificar 'mandatory_fail_conditions' y, si corresponde, recortar la nota al porcentaje máximo especificado.",
+    "Para evaluar ejecución del Main: compilar con 'javac -d out src/*.java src/entidades/*.java src/servicio/*.java' y ejecutar con 'java -cp out Main'.",
+    "Verificar que se cumplan las 12 historias de usuario documentadas en user-stories.md con sus criterios de aceptación.",
+    "Validar trazabilidad: cada regla de negocio RN-XX.X debe estar implementada en el código.",
+    "Compartir la rúbrica con estudiantes antes de la evaluación para transparencia.",
+    "Mantener consistencia entre enunciado, historias de usuario, criterios de aceptación y criterios de evaluación.",
+    "Considerar complejidad algorítmica: consultas deben ser O(1) gracias a indexación con mapas."
+  ],
+  "historias_usuario_evaluadas": [
+    {
+      "id": "HU-01",
+      "titulo": "Gestión de Hospital",
+      "criterios_relacionados": ["C1", "C5"],
+      "peso_estimado": 0.05
+    },
+    {
+      "id": "HU-02",
+      "titulo": "Gestión de Departamentos",
+      "criterios_relacionados": ["C1", "C5"],
+      "peso_estimado": 0.06
+    },
+    {
+      "id": "HU-03",
+      "titulo": "Registro de Médicos",
+      "criterios_relacionados": ["C1", "C3", "C4"],
+      "peso_estimado": 0.08
+    },
+    {
+      "id": "HU-04",
+      "titulo": "Registro de Pacientes",
+      "criterios_relacionados": ["C1", "C3"],
+      "peso_estimado": 0.08
+    },
+    {
+      "id": "HU-05",
+      "titulo": "Historia Clínica",
+      "criterios_relacionados": ["C1", "C5"],
+      "peso_estimado": 0.05
+    },
+    {
+      "id": "HU-06",
+      "titulo": "Gestión de Salas",
+      "criterios_relacionados": ["C1", "C5"],
+      "peso_estimado": 0.05
+    },
+    {
+      "id": "HU-07",
+      "titulo": "Programación de Citas",
+      "criterios_relacionados": ["C1", "C2", "C3"],
+      "peso_estimado": 0.12
+    },
+    {
+      "id": "HU-08",
+      "titulo": "Validación de Disponibilidad",
+      "criterios_relacionados": ["C2", "C3"],
+      "peso_estimado": 0.10
+    },
+    {
+      "id": "HU-09",
+      "titulo": "Validación de Especialidades",
+      "criterios_relacionados": ["C2", "C3"],
+      "peso_estimado": 0.08
+    },
+    {
+      "id": "HU-10",
+      "titulo": "Consulta de Citas",
+      "criterios_relacionados": ["C2", "C4"],
+      "peso_estimado": 0.08
+    },
+    {
+      "id": "HU-11",
+      "titulo": "Persistencia de Datos",
+      "criterios_relacionados": ["C6"],
+      "peso_estimado": 0.10
+    },
+    {
+      "id": "HU-12",
+      "titulo": "Gestión de Estados de Cita",
+      "criterios_relacionados": ["C1", "C4"],
+      "peso_estimado": 0.05
+    }
+  ],
+  "checklist_evaluacion": {
+    "entidades_obligatorias": [
+      "Persona (abstracta)",
+      "Paciente extends Persona",
+      "Medico extends Persona",
+      "Hospital",
+      "Departamento",
+      "Sala",
+      "Cita",
+      "HistoriaClinica",
+      "Matricula",
+      "TipoSangre (enum)",
+      "EspecialidadMedica (enum)",
+      "EstadoCita (enum)"
+    ],
+    "servicio_obligatorio": [
+      "CitaService (interface)",
+      "CitaManager implements CitaService",
+      "CitaException extends Exception"
+    ],
+    "validaciones_criticas": [
+      "Validación fecha futura en programarCita()",
+      "Validación costo positivo en programarCita()",
+      "Validación disponibilidad médico (2 horas)",
+      "Validación disponibilidad sala (2 horas)",
+      "Validación especialidad compatible",
+      "Validación DNI con regex \\d{7,8}",
+      "Validación matrícula con regex MP-\\d{4,6}"
+    ],
+    "funcionalidades_main": [
+      "Inicialización de hospital y departamentos",
+      "Registro de médicos con especialidades",
+      "Registro de pacientes con historias clínicas",
+      "Programación de citas exitosas",
+      "Consultas de citas por paciente/médico/sala",
+      "Persistencia: guardarCitas() y cargarCitas()",
+      "Pruebas de validación con excepciones",
+      "Estadísticas del sistema"
+    ],
+    "patrones_de_diseno": [
+      "Service Pattern (CitaService/CitaManager)",
+      "Strategy Pattern (enums con getDescripcion())",
+      "Template Method (Persona abstracta)",
+      "Manager Pattern (CitaManager con indexación)"
+    ]
+  },
+  "metadata": {
+    "course": "Tecnicatura Universitaria en Programación – FRSN",
+    "subject": "Programación Orientada a Objetos",
+    "instructor": "Alberto Cortez",
+    "date": "2025-09-29",
+    "topic": "Sistema de Gestión Hospitalaria",
+    "complexity": "Alto",
+    "estimated_hours": "15-20 horas",
+    "total_classes": "18 clases (12 entidades + 3 enums + 1 interface + 1 implementación + 1 excepción)",
+    "total_user_stories": 12,
+    "design_patterns": 4
+  }
+}
